@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3 id="title">Cadastrar item</h3>
+
+<form id="form">
+  <div class="mb-3">
+    <label>Nome</label>
+    <input type="text" id="name" class="form-control" required>
+  </div>
+
+  <div class="row">
+    <div class="col-md-4 mb-3">
+      <label>Quantidade</label>
+      <input type="text" id="quantity" class="form-control">
+    </div>
+
+    <div class="col-md-4 mb-3">
+      <label>Categoria</label>
+      <input type="text" id="category" class="form-control">
+    </div>
+
+    <div class="col-md-4 mb-3">
+      <label>Data de validade</label>
+      <input type="date" id="expiry_date" class="form-control">
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label>Observações:</label>
+    <textarea id="notes" class="form-control"></textarea>
+  </div>
+
+  <button class="btn btn-success">Salvar</button>
+  <a href="/" class="btn btn-secondary">Cancelar</a>
+</form>
+
+<script>
+  const params = window.location.pathname.split("/");
+  const isEdit = params[1] === "edit";
+  const editId = isEdit ? parseInt(params[2]) : null;
+
+  if (isEdit) {
+    document.getElementById("title").textContent = "Editar item";
+    const items = loadItems();
+    const item = items[editId];
+
+    if (item) {
+      document.getElementById("name").value = item.name;
+      document.getElementById("quantity").value = item.quantity;
+      document.getElementById("category").value = item.category;
+      document.getElementById("expiry_date").value = item.expiry_date;
+      document.getElementById("notes").value = item.notes;
+    }
+  }
+
+  document.getElementById("form").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const items = loadItems();
+
+    const data = {
+      name: document.getElementById("name").value,
+      quantity: document.getElementById("quantity").value,
+      category: document.getElementById("category").value,
+      expiry_date: document.getElementById("expiry_date").value,
+      notes: document.getElementById("notes").value
+    };
+
+    if (isEdit) items[editId] = data;
+    else items.push(data);
+
+    saveItems(items);
+    window.location.href = "/";
+  });
+</script>
+
+{% endblock %}

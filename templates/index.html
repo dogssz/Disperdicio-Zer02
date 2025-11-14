@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3>Alimentos cadastrados</h3>
+
+<div id="alertArea"></div>
+
+<div id="listArea"></div>
+
+<script>
+  const items = loadItems();
+  const listArea = document.getElementById("listArea");
+  const alertArea = document.getElementById("alertArea");
+
+  if (items.length === 0) {
+    listArea.innerHTML = `
+      <div class="alert alert-info mt-3">
+        Nenhum item cadastrado ainda.
+      </div>`;
+  } else {
+    let vencidos = 0;
+    let perto = 0;
+
+    let html = `<div class="list-group">`;
+
+    items.forEach((it, index) => {
+      const exp = it.expiry_date ? new Date(it.expiry_date) : null;
+      const today = new Date();
+      let status = "sem";
+
+      if (exp) {
+        if (exp < today) status = "vencido";
+        else if ((exp - today) / (1000 * 60 * 60 * 24) <= 3) status = "perto";
+        else status = "ok";
+      }
+
+      if (status === "vencido") vencidos++;
+      if (status === "perto") perto++;
+
+      html += `
+        <div class="list-group-item d-flex justify-content-between align-items-start">
+          <div>
+            <div class="fw-bold">${it.name}</div>
+            ${it.quantity ? `<small>Quantidade: ${it.quantity}</small><br>` : ""}
+            ${it.notes ? `<small>${it.notes}</small>` : ""}
+          </div>
+
+          <div class="text-end">
+            ${status === "vencido" ? `<span class="badge badge-vencido">Vencido</span>` : ""}
+            ${status === "perto" ? `<span class="badge badge-perto">Perto de vencer</span>` : ""}
+            ${status === "ok" ? `<span class="badge badge-ok">OK</span>` : ""}
+            ${status === "sem" ? `<span class="text-muted small">Sem data</span>` : ""}
+
+            <div class="mt-2">
+              <a href="/edit/${index}" class="btn btn-sm btn-outline-secondary">Editar</a>
+              <button onclick="removeItem(${index})" class="btn btn-sm btn-outline-danger">Remover</button>
+            </div>
+          </div>
+        </div>`;
+    });
+
+    html += `</div>`;
+    listArea.innerHTML = html;
+
+    if (vencidos > 0 || perto > 0) {
+      alertArea.innerHTML = `
+        <div class="alert alert-warning">
+          ⚠️ ${vencidos} vencido(s) e ${perto} perto de vencer.
+        </div>`;
+    }
+  }
+
+  function removeItem(i) {
+    if (!confirm("Remover item?")) return;
+    const items = loadItems();
+    items.splice(i, 1);
+    saveItems(items);
+    location.reload();
+  }
+</script>
+
+{% endblock %}
